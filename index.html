@@ -145,6 +145,19 @@ html,body{height:100%;min-height:100%;}
 #gm{inset:0;min-height:100%;}
 #up{min-height:100%;}
 </style>
+
+<style id="all-pages-bottom-coverage-fix">
+/* 全页面底部兜底：任何全屏页面都由自身底色覆盖到设备最底部。 */
+html,body{min-height:100%;background:#e8e8e8;}
+#app{height:100vh;height:100dvh;min-height:100%;background:#e8e8e8;}
+.page{min-height:100%;}
+#desk{background:linear-gradient(180deg,#acacac 0%,#b0b0b0 5%,#c6c6c6 22%,#d5d5d5 39%,#dbdbdb 56%,#dedede 73%,#e7e7e7 90%,#e8e8e8 100%);}
+#msg{background:#fbf9fa;} #chat{background:#fff;} #mom{background:#f6f6f5;}
+#gm{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100%!important;background:#0e0e0e!important;}
+#gm .gm-sc{bottom:0!important;background:#0e0e0e;}
+#gm .gm-bar{bottom:0!important;}
+#gm .gm-fill{position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:calc(env(safe-area-inset-bottom,0px) + 22px)!important;background:#151515!important;pointer-events:none;}
+</style>
 </head><body>
 <div id="app">
 <section class="page on" id="desk"><div class="st" id="ds" style="width:1179px;height:2350px"></div></section>
@@ -237,8 +250,9 @@ $("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.isComposing
 var cp="desk";
 function show(id){cp=id;["desk","msg","tab","chat"].forEach(function(p){$(p).className="page"+(p==(id=="home"?"msg":id)?" on":"")});
  $("nav").style.display=(id=="home"||id=="tab")?"block":"none";$("hb").style.display=(id=="desk"||id=="chat"||id=="mom")?"none":"block";$("hb2").style.display=(id=="home"||id=="tab")?"block":"none";var bg=id=="desk"?"#acacac":id=="chat"?"#fff":"#fbf9fa";document.documentElement.style.background=document.body.style.background=id=="desk"?"linear-gradient(#acacac,#e8e8e8)":bg;document.querySelector("meta[name=theme-color]").content=bg;fit()}
-function fit(){var a=$("app"),W=a.clientWidth,H=a.clientHeight,T=parseFloat(getComputedStyle($("pr")).paddingTop)||0,B=parseFloat(getComputedStyle($("pr")).paddingBottom)||0,k=Math.min(W/1179,(H-T-B)/2350),s=$("ds").style;
- s.transform="scale("+k+")";s.left=(W-1179*k)/2+"px";s.top=T+(H-T-B-2350*k)/2+"px";
+function fit(){var a=$("app"),W=a.clientWidth,H=a.clientHeight,T=parseFloat(getComputedStyle($("pr")).paddingTop)||0,B=parseFloat(getComputedStyle($("pr")).paddingBottom)||0,k=W/1179,s=$("ds").style;
+ /* 桌面画布保持宽度比例并贴齐顶部；不再按高度缩小后垂直居中，避免 Dock 下方留下整块空带。 */
+ s.transform="scale("+k+")";s.left=(W-1179*k)/2+"px";s.top=T+"px";
  var km=W/1024;$("ms").style.transform="scale("+km+")";$("msp").style.height=(1620*km+T+B)+"px";$("ms").style.top=T+"px";
  var n=$("nav").style;n.transform="scale("+km+")";n.left=40*km+"px";
  var kc=W/1091,hh=(H-T-B)/kc,c=$("cs").style;c.top=T+"px";c.height=hh+"px";c.transform="scale("+kc+")";
@@ -1502,7 +1516,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
   h+='<img class="dock-icon" src="'+(IMo.phone||'')+'"><img class="dock-icon" src="'+(IMo.msgs||'')+'"><img class="dock-icon" src="'+(IMo.cam||'')+'"><img class="dock-icon" src="'+(IMo.wechat||'')+'">';
   second.innerHTML=h;
  }
- function fit2(){var W=app.clientWidth,H=app.clientHeight,T=parseFloat(getComputedStyle(document.getElementById('pr')).paddingTop)||0,B=parseFloat(getComputedStyle(document.getElementById('pr')).paddingBottom)||0,k=Math.min(W/1179,(H-T-B)/2350);second.style.transform='scale('+k+')';second.style.left=(W-1179*k)/2+'px';second.style.top=T+(H-T-B-2350*k)/2+'px';}
+ function fit2(){var W=app.clientWidth,T=parseFloat(getComputedStyle(document.getElementById('pr')).paddingTop)||0,k=W/1179;/* 第二桌面与第一页使用相同宽度缩放并贴齐顶部，Dock 随画布自然落到屏幕底端。 */second.style.transform='scale('+k+')';second.style.left=(W-1179*k)/2+'px';second.style.top=T+'px';}
  function setPage(n){fit2();page=n?1:0;first.style.display=page?'none':'block';second.style.display=page?'block':'none';dots.children[0].classList.toggle('on',!page);dots.children[1].classList.toggle('on',!!page);if(page)render();}
  setPage(0);fit2();addEventListener('resize',fit2);window.aureFit2=fit2;
  desk.addEventListener('touchstart',function(e){if(e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY}},{passive:true});
