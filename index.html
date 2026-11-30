@@ -161,7 +161,12 @@ html,body{min-height:100%;background:#e8e8e8;}
 </style>
 <style id="bottom-final-fix">
 html,body{height:100%}
-#app,html.sa #app{top:0!important;bottom:0!important;height:auto!important;min-height:0!important}
+#app{top:0!important;bottom:0!important;height:auto!important;min-height:0!important}
+html.sa #app{top:0!important;bottom:auto!important;height:100lvh;min-height:100lvh!important}
+html.sa,html.sa body{min-height:100lvh}
+#gm .hero{margin-left:21px!important;width:737px!important}
+#gm .hero img{width:749px!important}
+#gm .gm-in{padding-bottom:320px!important}
 #desk .dock,#ds2 .dock{height:1000px!important}
 #tab,.tbd{background:#fbf9fa}
 #app{background:#fbf9fa!important}
@@ -1576,7 +1581,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
   var h=Math.max(innerHeight,d.clientHeight,(window.visualViewport&&visualViewport.height)||0);
   if(sa&&innerHeight>=innerWidth){var sh=Math.max(screen.width,screen.height);if(sh>h&&sh-h<140)h=sh}
   if(Math.abs(h-last)<0.5)return;last=h;
-  app.style.bottom='auto';app.style.height=h+'px';
+  app.style.bottom='auto';app.style.height=h+'px';if(sa)app.style.minHeight='100lvh';
   try{fit()}catch(e){}try{fitMom()}catch(e){}try{window.aureFit2&&aureFit2()}catch(e){}
  }
  addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,200)});addEventListener('pageshow',f);
