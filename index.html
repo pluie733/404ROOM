@@ -18,6 +18,9 @@ html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-a
 .serif{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
 /* desk */
 #desk{background:linear-gradient(#acacac 0,#b0b0b0 4.7%,#c6c6c6 21.7%,#d5d5d5 38.7%,#dbdbdb 55.7%,#dedede 72.7%,#e7e7e7 89.8%,#e8e8e8)}
+/* 桌面页面延伸背景至视口底部，避免 iOS 安全区下方出现白色空带 */
+html:has(#desk.on),body:has(#desk.on){background:linear-gradient(180deg,#acacac 0%,#b0b0b0 5%,#c6c6c6 22%,#d5d5d5 39%,#dbdbdb 56%,#dedede 73%,#e7e7e7 90%,#e8e8e8 100%) !important;background-color:#e8e8e8 !important;}
+
 #desk .lb{position:absolute;width:300px;margin-left:-150px;text-align:center;font-size:35px;line-height:44px;color:#111;font-weight:500;letter-spacing:.2px}
 #desk .w{position:absolute;background:#fff;border-radius:78px;overflow:hidden;cursor:pointer}
 .hd1{position:absolute;color:#ff3b30;font-weight:600}
@@ -1034,9 +1037,9 @@ function draw(){var h=head();
  q("#gmIn").innerHTML=h;[].forEach.call(o.querySelectorAll(".gm-bar div"),function(d){d.classList.toggle("on",d.dataset.t==tab)});fit()}
 function upd(){[].forEach.call(o.querySelectorAll("[data-gb]"),function(b){var g=G.filter(function(x){return x.id==b.dataset.gb})[0];b.innerHTML=btn(g,b.dataset.h);b.classList.toggle("ok",!!INS[g.id])})}
 function get(g){if(INS[g.id]){if(g.play&&window.gpPlay)window.gpPlay(g.play);else toast("游戏待开发");return}if(DL[g.id]!=null)return;DL[g.id]=0;upd();
- var t=setInterval(function(){DL[g.id]=Math.min(100,DL[g.id]+Math.ceil(Math.random()*9));if(DL[g.id]>=100){clearInterval(t);delete DL[g.id];INS[g.id]=1;sv();toast(g.t+" 下载完成")}upd()},140)}
+ var t=setInterval(function(){DL[g.id]=Math.min(100,DL[g.id]+Math.ceil(Math.random()*9));if(DL[g.id]>=100){clearInterval(t);delete DL[g.id];INS[g.id]=1;sv();toast(g.t+" 下载完成");window.aureRefreshSecondDesktop&&window.aureRefreshSecondDesktop()}upd()},140)}
 o.addEventListener("click",function(e){var x=e.target;
- if(x.closest(".gm-x")){o.classList.remove("on");return}
+ if(x.closest(".gm-x")){o.classList.remove("on");try{if(window.aureReturnToSecondDesktop)window.aureReturnToSecondDesktop()}catch(err){}return}
  var tb=x.closest("[data-t]");if(tb&&tb.closest(".gm-bar")){tab=tb.dataset.t;q("#gmSc").scrollTop=0;draw();return}
  var mk=x.closest("[data-mk]");if(mk){try{localStorage.setItem(GMK,mk.dataset.mk)}catch(e){}draw();var r2=gmU();toast("游戏将使用「"+(r2.k?r2.k.name:"当前面具")+"」");return}
  if(x.closest("[data-mke]")){if(window.upOpen)window.upOpen();return}
@@ -1046,6 +1049,7 @@ o.addEventListener("click",function(e){var x=e.target;
  if(x.closest("[data-all]")){F="For you";Q="";draw();return}
  if(x.closest("[data-open]"))toast(INS.g1?"游戏待开发":"点右下角按钮下载")});
 o.addEventListener("input",function(e){if(e.target.id=="gmQ"){Q=e.target.value.trim().toLowerCase();q("#gmL").innerHTML=list();fit()}});
+window.aureGetInstalledGames=function(){return G.filter(function(g){return !!INS[g.id]}).map(function(g){return{id:g.id,title:g.t,img:g.img,play:g.play||""}})};window.aureOpenGameStore=function(){tab="d";o.classList.add("on");draw();q("#gmSc").scrollTop=0};
 document.addEventListener("click",function(e){var n=e.target.closest&&e.target.closest("[data-n]");
  if(n&&n.dataset.n=="应用"){e.stopImmediatePropagation();e.preventDefault();tab="d";o.classList.add("on");draw();q("#gmSc").scrollTop=0}},true);
 document.addEventListener("click",function(e){var t=e.target;if((t.tagName=="IMG"&&t.getAttribute("src")===IM.appstore)||(t.classList&&t.classList.contains("lb")&&t.textContent=="App Store")){e.stopImmediatePropagation();e.preventDefault();tab="d";o.classList.add("on");draw();q("#gmSc").scrollTop=0}},true);
@@ -1144,7 +1148,7 @@ function hs(i){var a=cfg.hs[i],k=a[4],m=tool>=0?cfg.hs[tool][5]:"auto";
  else if(k=="cam"){var s=ov.querySelector(".g_st"),f=document.createElement("div");f.className="g_fl";s.appendChild(f);setTimeout(function(){f.remove()},500);tip("📷 咔嚓！已保存（模拟）")}
  else if(k=="tab")tip(a[5]==3?"":a[5]==4?"":a[5]==0?"当前：种植":NM[a[5]]+"：待开发"),a[5]==3?open("pets"):a[5]==4&&open("inv");
  else open(k)}
-function gpClose(){clearInterval(tm);if(cfg)sv();ov.classList.remove("on");ov.innerHTML=""}
+function gpClose(){clearInterval(tm);if(cfg)sv();ov.classList.remove("on");ov.innerHTML="";try{if(window.aureReturnToSecondDesktop)window.aureReturnToSecondDesktop()}catch(e){}}
 ov.onclick=function(e){var t=e.target,x;
  if(t.closest("[data-bk]")){var q=ov.querySelector(".g_pn");if(q)q.remove();else gpClose();return}
  if(t.closest("[data-x]")){var p=ov.querySelector(".g_pn");p&&p.remove();return}
@@ -1407,4 +1411,52 @@ if(typeof _sp=="function")window.sysPrompt=function(c){var s=_sp(c);if(!U.saved)
 ["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
+
+<style id="second-desktop-style">
+#desk{overflow:hidden}
+#ds2{position:absolute;left:0;top:0;width:1179px;height:2350px;transform-origin:0 0;display:none}
+#desk .page-dots{position:absolute;left:0;top:1950px;width:1179px;display:flex;justify-content:center;gap:17px;pointer-events:auto}
+#desk .page-dots i{width:11px;height:11px;border-radius:50%;background:rgba(60,60,60,.28)}
+#desk .page-dots i.on{background:rgba(30,30,30,.78)}
+#ds2 .second-title{position:absolute;left:75px;top:105px;font-size:42px;font-weight:600;letter-spacing:1px}
+#ds2 .second-sub{position:absolute;left:77px;top:162px;font-size:21px;color:#666;letter-spacing:3px}
+#ds2 .desk-app{position:absolute;width:170px;text-align:center;cursor:pointer;color:#111}
+#ds2 .desk-app .app-icon{width:136px;height:136px;margin:0 auto 13px;border-radius:32px;background:linear-gradient(145deg,#30343b,#111318);box-shadow:0 8px 18px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;overflow:hidden;color:white}
+#ds2 .desk-app .app-icon img{width:100%;height:100%;object-fit:cover}
+#ds2 .desk-app .app-icon span{font-size:66px;line-height:1}
+#ds2 .desk-app .app-name{font-size:29px;line-height:36px;white-space:nowrap}
+#ds2 .dock{position:absolute;left:38px;top:2005px;width:1104px;height:325px;border-radius:125px;background:#d4d4d4}
+#ds2 .dock-icon{position:absolute;top:2072px;width:128px;height:128px;cursor:pointer;object-fit:contain}
+#ds2 .dock-icon:nth-of-type(1){left:105px}#ds2 .dock-icon:nth-of-type(2){left:364px}#ds2 .dock-icon:nth-of-type(3){left:626px}#ds2 .dock-icon:nth-of-type(4){left:884px}
+</style>
+<script id="second-desktop-feature">
+(function(){
+ var desk=document.getElementById('desk'),first=document.getElementById('ds');if(!desk||!first)return;
+ var second=document.createElement('div');second.id='ds2';desk.appendChild(second);
+ var dots=document.createElement('div');dots.className='page-dots';dots.innerHTML='<i class="on"></i><i></i>';desk.appendChild(dots);
+ var page=0,app=document.getElementById('app'),startX=0,startY=0;
+ function icon(src,name,left,top,action,emoji){return '<div class="desk-app" data-desk-action="'+action+'" style="left:'+left+'px;top:'+top+'px"><div class="app-icon">'+(src?'<img src="'+src+'">':'<span>'+(emoji||'🎮')+'</span>')+'</div><div class="app-name">'+name+'</div></div>'}
+ function render(){
+  var h='<div class="second-title">GAMES</div><div class="second-sub">YOUR GAME LIBRARY</div>';
+  var games=window.aureGetInstalledGames?window.aureGetInstalledGames():[];
+  if(!games.length){h+='<div style="position:absolute;left:75px;top:285px;width:1029px;text-align:center;color:#888;font-size:25px;letter-spacing:1px">下载完成的游戏会显示在这里</div>';}
+  games.forEach(function(g,i){var col=i%4,row=Math.floor(i/4);h+=icon(g.img,g.title,75+col*260,270+row*260,'game:'+g.id,'🎮')});
+  h+='<div class="page-dots"><i></i><i class="on"></i></div><div class="dock"></div>';
+  h+='<img class="dock-icon" src="'+(window.IM&&IM.phone||'')+'"><img class="dock-icon" src="'+(window.IM&&IM.msgs||'')+'"><img class="dock-icon" src="'+(window.IM&&IM.cam||'')+'"><img class="dock-icon" src="'+(window.IM&&IM.wechat||'')+'">';
+  second.innerHTML=h;
+ }
+ function fit2(){var W=app.clientWidth,H=app.clientHeight,T=parseFloat(getComputedStyle(document.getElementById('pr')).paddingTop)||0,B=parseFloat(getComputedStyle(document.getElementById('pr')).paddingBottom)||0,k=Math.min(W/1179,(H-T-B)/2350);second.style.transform='scale('+k+')';second.style.left=(W-1179*k)/2+'px';second.style.top=T+(H-T-B-2350*k)/2+'px';}
+ function setPage(n){page=n?1:0;first.style.display=page?'none':'block';second.style.display=page?'block':'none';dots.children[0].classList.toggle('on',!page);dots.children[1].classList.toggle('on',!!page);if(page)render();}
+ setPage(0);fit2();addEventListener('resize',fit2);
+ desk.addEventListener('touchstart',function(e){if(e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY}},{passive:true});
+ desk.addEventListener('touchend',function(e){if(!startX)return;var dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){setPage(dx<0?1:0)}startX=0;startY=0},{passive:true});
+ desk.addEventListener('click',function(e){var d=e.target.closest('[data-desk-action]');if(!d)return;var a=d.dataset.deskAction;if(a==='store'){window.aureOpenGameStore&&window.aureOpenGameStore();return}if(a.indexOf('game:')===0){var id=a.slice(5);var gs=window.aureGetInstalledGames?window.aureGetInstalledGames():[];var g=gs.find(function(x){return x.id===id});if(g&&g.play&&window.gpPlay)window.gpPlay(g.play);else if(g)window.toast?toast(g.title+' 已安装，游戏内容待接入'):alert(g.title+' 已安装，游戏内容待接入')}});
+ document.addEventListener('click',function(e){var im=e.target.closest('#ds2 .dock-icon');if(im){var idx=[].indexOf.call(im.parentNode.querySelectorAll('.dock-icon'),im);if(idx===3){var w=document.querySelector('#ds img[data-w]');if(w)w.click()}else if(idx===0){toast('电话功能')}else if(idx===1){show('home')}else toast('相机功能')}});
+ window.aureRefreshSecondDesktop=function(){if(page)render()};
+ window.aureReturnToSecondDesktop=function(){try{if(typeof window.show==="function")window.show("desk")}catch(e){}setPage(1);render();};
+ // 从游戏/下载页返回时，始终回到第二桌面，不落入空白的文件预览页。
+ var oldShow=window.show; // show() is local to the original script; desktop remains the current home page.
+})();
+</script>
+
 </body></html>
